@@ -1,6 +1,6 @@
 # Anamnesis
 
-[![CI](https://github.com/JxmesMaherry/HERMES-LLM/actions/workflows/ci.yml/badge.svg)](https://github.com/JxmesMaherry/HERMES-LLM/actions/workflows/ci.yml)
+[![CI](https://github.com/JxmesMaherry/Anamnesis/actions/workflows/ci.yml/badge.svg)](https://github.com/JxmesMaherry/Anamnesis/actions/workflows/ci.yml)
 
 **Your archive, on your Mac.** Anamnesis takes its name from the Greek word for recollection. Bring together documents, ChatGPT and Claude exports, and saved memories on an SSD you control. Ask a local model a question and follow the answer back to the source, down to the page of a scanned PDF.
 
@@ -8,7 +8,7 @@
 
 ## Install
 
-1. Get `Anamnesis_0.2.1_aarch64.dmg` and its matching `SHA256SUMS.txt` from [the v0.2.1 release](https://github.com/JxmesMaherry/HERMES-LLM/releases/tag/v0.2.1).
+1. Download the [Apple Silicon DMG](https://github.com/JxmesMaherry/Anamnesis/releases/download/v0.2.1/Anamnesis_0.2.1_aarch64.dmg) and [matching SHA-256 checksum](https://github.com/JxmesMaherry/Anamnesis/releases/download/v0.2.1/SHA256SUMS.txt) from [the v0.2.1 release](https://github.com/JxmesMaherry/Anamnesis/releases/tag/v0.2.1).
 2. Open the DMG, drag **Anamnesis** into **Applications**, then launch it.
 3. Follow **Archive setup** to connect the archive SSD, configure encrypted backups, choose a local model and enable private access. [Mac mini setup guide](docs/MAC-MINI-SETUP.md)
 
@@ -93,10 +93,16 @@ Closing Anamnesis leaves services running. Use **Settings → Stop** to stop the
 Install Node.js 22.12+ (24 recommended), Rust stable and Apple Command Line Tools, alongside Docker Desktop and Ollama.
 
 ```sh
-git clone https://github.com/JxmesMaherry/HERMES-LLM.git
-cd HERMES-LLM
+git clone https://github.com/JxmesMaherry/Anamnesis.git
+cd Anamnesis
 npm ci
 npm run desktop
+```
+
+If you cloned the project before the rename, keep your existing checkout and update its remote from that folder.
+
+```sh
+git remote set-url origin https://github.com/JxmesMaherry/Anamnesis.git
 ```
 
 Complete setup in the app. Optional CLI setup uses `./scripts/bootstrap.sh`, `./scripts/start.sh`, `./scripts/doctor.sh` and `./scripts/stop.sh`; choose your Anamnesis password in the app before starting services from the CLI.
@@ -107,11 +113,11 @@ npm run build   # Frontend production build
 npm run dmg     # Apple Silicon app and DMG
 ```
 
-Read [development](docs/DEVELOPMENT.md), [architecture](docs/ARCHITECTURE.md), [actual verification results](docs/VERIFICATION.md), [release instructions](docs/RELEASE.md) and [the handover](docs/HANDOVER.md). GitHub CI and a build-only macOS installer workflow have passed. The release workflow supports manual artifact builds and `v*` tag releases; the first public release is still pending.
+Read [development](docs/DEVELOPMENT.md), [architecture](docs/ARCHITECTURE.md), [actual verification results](docs/VERIFICATION.md), [release instructions](docs/RELEASE.md) and [the handover](docs/HANDOVER.md). The [macOS release workflow](https://github.com/JxmesMaherry/Anamnesis/actions/workflows/release.yml) supports manual builds and publishes verified installers for `v*` tags.
 
 ## Contributing and licences
 
-Read the [contribution guide](CONTRIBUTING.md) for setup, checks and pull requests. Report bugs and feature requests through [GitHub Issues](https://github.com/JxmesMaherry/HERMES-LLM/issues); follow the [security policy](docs/SECURITY.md) for vulnerabilities. Keep private documents, credentials and local data out of Git. [MIT](LICENSE) covers Anamnesis code. [Open WebUI](https://github.com/open-webui/open-webui), [Ollama](https://github.com/ollama/ollama), Docker and downloaded models retain their own terms. Open WebUI’s original branding is preserved. See [third-party notices](docs/THIRD-PARTY.md).
+Read the [contribution guide](CONTRIBUTING.md) for setup, checks and pull requests. Report bugs and feature requests through [GitHub Issues](https://github.com/JxmesMaherry/Anamnesis/issues); follow the [security policy](docs/SECURITY.md) for vulnerabilities. Keep private documents, credentials and local data out of Git. [MIT](LICENSE) covers Anamnesis code. [Open WebUI](https://github.com/open-webui/open-webui), [Ollama](https://github.com/ollama/ollama), Docker and downloaded models retain their own terms. Open WebUI’s original branding is preserved. See [third-party notices](docs/THIRD-PARTY.md).
 
 ## Passwords and recovery
 

@@ -44,7 +44,7 @@ Uninstalling the UI leaves model files, source documents, application data and D
 
 ## Reporting
 
-Do not publish secrets or private examples. Use [GitHub private vulnerability reporting](https://github.com/JxmesMaherry/HERMES-LLM/security/advisories/new) once the maintainer enables it for the public repository. If the private form is unavailable, open an issue asking only for a security contact; do not disclose vulnerability details there. GitHub Actions uses read-only permissions except the tag release job’s scoped release upload permission. External Actions are pinned to reviewed commits, and tagged releases must pass the full CI suite. No signing material belongs in Git.
+Do not publish secrets or private examples. Use [GitHub private vulnerability reporting](https://github.com/JxmesMaherry/Anamnesis/security/advisories/new) once the maintainer enables it for the public repository. If the private form is unavailable, open an issue asking only for a security contact; do not disclose vulnerability details there. GitHub Actions uses read-only permissions except the tag release job’s scoped release upload permission. External Actions are pinned to reviewed commits, and tagged releases must pass the full CI suite. No signing material belongs in Git.
 
 ## Dependency audit status
 

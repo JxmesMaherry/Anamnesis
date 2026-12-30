@@ -15,7 +15,7 @@ Open both. Wait until Docker’s engine is running. Anamnesis never installs eit
 
 ## 2. Download Anamnesis
 
-Open [GitHub Releases](https://github.com/JxmesMaherry/HERMES-LLM/releases) and download the Apple Silicon DMG and its `SHA256SUMS.txt`.
+Open [GitHub Releases](https://github.com/JxmesMaherry/Anamnesis/releases) and download the Apple Silicon DMG and its `SHA256SUMS.txt`.
 
 Optional Terminal verification, from the directory containing both downloaded files:
 

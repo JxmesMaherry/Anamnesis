@@ -51,7 +51,7 @@ restart Claude Desktop. Use your absolute Node executable path
     "anamnesis-approved-archive": {
       "command": "/opt/homebrew/bin/node",
       "args": [
-        "/absolute/path/HERMES-LLM/apps/mcp/server.mjs",
+        "/absolute/path/Anamnesis/apps/mcp/server.mjs",
         "--approved-dir",
         "/Volumes/Anamnesis/Anamnesis/Approved",
         "--client",
@@ -93,7 +93,7 @@ machine-specific files private. Run the plugin in a local desktop thread.
       "type": "stdio",
       "command": "/opt/homebrew/bin/node",
       "args": [
-        "/absolute/path/HERMES-LLM/apps/mcp/server.mjs",
+        "/absolute/path/Anamnesis/apps/mcp/server.mjs",
         "--approved-dir",
         "/Volumes/Anamnesis/Anamnesis/Approved",
         "--client",

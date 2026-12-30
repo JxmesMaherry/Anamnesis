@@ -48,7 +48,7 @@ Apple Silicon and 16 GB memory are the initial target. Start with a 4B instruct 
 
 ## Install a packaged build
 
-1. Download the Apple Silicon DMG from [GitHub Releases](https://github.com/JxmesMaherry/HERMES-LLM/releases) when available.
+1. Download the Apple Silicon DMG from [GitHub Releases](https://github.com/JxmesMaherry/Anamnesis/releases).
 2. Open the DMG and drag Anamnesis into Applications.
 3. Launch Docker Desktop and Ollama, then Anamnesis.
 4. Follow Setup: check services, start the backend, connect a local account, choose a model and select a document folder/knowledge base.
@@ -63,8 +63,8 @@ The app bundles its Compose configuration, not Docker, Ollama or LLM weights. It
 Install Node.js 22.12+ (24 recommended), Rust stable with `rustfmt`/`clippy`, and Apple Command Line Tools. These are build dependencies, not packaged-app requirements.
 
 ```sh
-git clone https://github.com/JxmesMaherry/HERMES-LLM.git
-cd HERMES-LLM
+git clone https://github.com/JxmesMaherry/Anamnesis.git
+cd Anamnesis
 npm ci
 ./scripts/bootstrap.sh
 ./scripts/doctor.sh
