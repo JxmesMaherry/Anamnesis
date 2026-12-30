@@ -3,6 +3,11 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      notarize:
+        description: "Sign with Developer ID and submit to Apple (main only, no publication)"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -31,16 +36,9 @@ jobs:
       - name: Verify version and tag
         run: node scripts/check-version.mjs "${GITHUB_REF_NAME}"
       - run: npm run lint && npm test
-      - run: node scripts/fetch-restic.mjs
-      - name: Build ad-hoc signed Apple Silicon app and DMG
-        uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0
-        with:
-          projectPath: apps/desktop
-          args: --target aarch64-apple-darwin --bundles app,dmg --config src-tauri/tauri.distribution.conf.json
-        # For Developer ID signing, add APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD,
-        # APPLE_SIGNING_IDENTITY and notarization credentials here using secrets.
-        # Also override bundle.macOS.signingIdentity (currently "-"). See docs/RELEASE.md.
-      - name: Verify and name distribution artifact
+      - name: Build a development DMG without signing credentials
+        run: npm run dmg
+      - name: Smoke test the bundle before signing
         shell: bash
         run: |
           version=$(node -p "require('./package.json').version")
@@ -49,22 +47,83 @@ jobs:
           dmg="$bundle/dmg/Anamnesis_${version}_aarch64.dmg"
           test -s "$dmg"
           scripts/verify-bundle.sh "$app" "$dmg"
-          mkdir -p .artifacts
-          cp "$dmg" ".artifacts/Anamnesis_${version}_aarch64.dmg"
-          (cd .artifacts && shasum -a 256 *.dmg > SHA256SUMS.txt)
+          mkdir -p .artifacts/preview
+          cp "$dmg" .artifacts/preview/
+          (cd .artifacts/preview && shasum -a 256 *.dmg > SHA256SUMS.txt)
+          ditto -c -k --keepParent "$app" .artifacts/app.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'workflow_dispatch' && !inputs.notarize
+        with:
+          name: Anamnesis-development-only
+          path: .artifacts/preview/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push' || inputs.notarize
+        with:
+          name: Anamnesis-build-input
+          path: .artifacts/app.zip
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+  sign:
+    if: github.event_name == 'push' || (inputs.notarize && github.ref == 'refs/heads/main')
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 110
+    environment: macos-signing
+    outputs:
+      digest: ${{ steps.verify.outputs.digest }}
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - name: Restore the tested app from this run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Anamnesis-build-input --dir .artifacts
+          ditto -x -k .artifacts/app.zip apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/macos
+      - name: Sign, notarise and staple the app and DMG
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY_BASE64: ${{ secrets.APPLE_API_KEY_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: bash scripts/sign-macos-ci.sh
+      - name: Verify the final image after removing signing credentials
+        id: verify
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          dest=".artifacts/signed/$version"
+          node scripts/macos-release.mjs verify "$dest/Anamnesis_${version}_aarch64.dmg"
+          (cd "$dest" && shasum -a 256 -c SHA256SUMS.txt)
+          echo "digest=$(cut -d ' ' -f1 "$dest/SHA256SUMS.txt")" >> "$GITHUB_OUTPUT"
+          echo "SIGNED_DIR=$dest" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Anamnesis-macOS-aarch64
           path: |
-            .artifacts/Anamnesis_*_aarch64.dmg
-            .artifacts/SHA256SUMS.txt
+            ${{ env.SIGNED_DIR }}/Anamnesis_*_aarch64.dmg
+            ${{ env.SIGNED_DIR }}/SHA256SUMS.txt
           # The staging directory is hidden; upload only these two distribution files.
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
   publish:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.sign.result == 'success'
+    needs: sign
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -77,6 +136,7 @@ jobs:
       - name: Download verified artifact and attach to release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERIFIED_DMG_SHA256: ${{ needs.sign.outputs.digest }}
         run: |
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Anamnesis-macOS-aarch64 --dir .artifacts
           ./scripts/publish-release.sh "$GITHUB_REF_NAME" .artifacts

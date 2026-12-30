@@ -13,6 +13,15 @@ dmg="Anamnesis_${version}_aarch64.dmg"
 # Accept precisely this installer, not extra paths supplied through a checksum file.
 node -e 'const fs=require("node:fs");const line=fs.readFileSync(process.argv[1],"utf8").trim();if(!new RegExp("^[a-f0-9]{64}  "+process.argv[2].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"$").test(line))process.exit(1)' "$artifact_dir/SHA256SUMS.txt" "$dmg"
 (cd "$artifact_dir" && shasum -a 256 -c SHA256SUMS.txt)
+if [ "${GITHUB_ACTIONS:-}" = true ]; then
+  # Bind the downloaded artifact to the Mac verification job independently of its checksum file.
+  [ "$(cut -d ' ' -f1 "$artifact_dir/SHA256SUMS.txt")" = "${VERIFIED_DMG_SHA256:-}" ] || {
+    echo 'No matching notarised DMG from the Mac verification job.' >&2
+    exit 1
+  }
+else
+  node "$REPO_DIR/scripts/macos-release.mjs" verify "$artifact_dir/$dmg"
+fi
 
 if draft="$(gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null)"; then
   [ "$draft" = true ] || { echo 'This release is already published; its assets were not changed.' >&2; exit 1; }

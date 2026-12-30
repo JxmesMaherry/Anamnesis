@@ -48,6 +48,7 @@ else if (action !== 'upload') process.exit(8);
     encoding: "utf8",
     timeout: 15_000,
     env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, HERMES_TEST_MODE: mode,
+      GITHUB_ACTIONS: "true", VERIFIED_DMG_SHA256: mode === "unverified" ? "" : mode === "swapped" ? "f".repeat(64) : hash,
       HERMES_TEST_CALLS: log, HERMES_TEST_STATE: join(dir, "state"), HERMES_TEST_DMG: dmg },
   });
   const calls = existsSync(log) ? readFileSync(log, "utf8").trim().split("\n").map(JSON.parse) : [];
@@ -78,6 +79,14 @@ test("a mismatched installer checksum prevents every GitHub call", t => {
   assert.notEqual(result.status, 0);
   assert.deepEqual(calls, []);
 });
+for (const mode of ["unverified", "swapped"]) {
+  test("rejects " + mode + " artifacts even when their own checksums match", t => {
+    const { result, calls } = fixture(t, mode);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /No matching notarised DMG/);
+    assert.deepEqual(calls, []);
+  });
+}
 test("published release assets are never overwritten", t => {
   const { result, calls } = fixture(t, "published");
   assert.notEqual(result.status, 0);
