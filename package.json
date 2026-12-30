@@ -1,6 +1,6 @@
 {
   "name": "anamnesis",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "workspaces": [
     "apps/desktop",
@@ -14,6 +14,10 @@
     "desktop": "npm run tauri --workspace @anamnesis/desktop -- dev",
     "build": "npm run build --workspace @anamnesis/desktop",
     "dmg": "node scripts/fetch-restic.mjs && npm run tauri --workspace @anamnesis/desktop -- build --target aarch64-apple-darwin --bundles app,dmg --config src-tauri/tauri.distribution.conf.json",
+    "signing:check": "node scripts/macos-release.mjs check",
+    "bundle:app": "node scripts/check-version.mjs && node scripts/fetch-restic.mjs && npm run tauri --workspace @anamnesis/desktop -- build --target aarch64-apple-darwin --bundles app --config src-tauri/tauri.distribution.conf.json",
+    "dmg:signed": "npm run signing:check && npm run bundle:app && node scripts/macos-release.mjs sign",
+    "signing:verify": "node scripts/macos-release.mjs verify",
     "lint": "npm run lint --workspace @anamnesis/desktop",
     "typecheck": "npm run typecheck --workspace @anamnesis/desktop",
     "test": "npm run test --workspace @anamnesis/desktop && node --test tests/*.test.mjs",

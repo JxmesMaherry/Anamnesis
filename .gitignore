@@ -15,6 +15,12 @@ coverage/
 *.app/
 *.pem
 *.p12
+*.p8
+*.pfx
+*.cer
+*.certSigningRequest
+*.keychain
+*.keychain-db
 *.key
 local-data/
 
