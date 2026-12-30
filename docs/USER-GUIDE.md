@@ -4,7 +4,7 @@
 
 Anamnesis is a Tauri 2 desktop application that connects native Ollama to a local, authenticated Open WebUI backend. Choose a model, select a document folder, preview incremental changes, and chat with your own knowledge base. No paid AI account is required.
 
-> Development preview · Apple Silicon · app minimum macOS 13+, subject to current Docker/Ollama requirements · ad-hoc signed, not notarized.
+> Apple Silicon preview · app minimum macOS 13+, subject to current Docker/Ollama requirements · the original v0.2.1 preview has no Apple notarisation.
 > For the portable SSD archive, private mobile chat and encrypted backups, start with [Archive setup](MAC-MINI-SETUP.md). This page covers the optional Open WebUI workspace.
 
 The native Overview shows live service status, model availability and document indexing status.

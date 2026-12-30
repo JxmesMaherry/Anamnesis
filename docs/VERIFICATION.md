@@ -1,5 +1,11 @@
 # Verification record
 
+## Anamnesis 0.2.2 signing candidate
+
+The ARM64 app built locally. A temporary DMG made from the zipped and restored app mounted read-only and passed both static inspection and executable smoke tests, including the Restic sidecar and Applications shortcut. The signing check refused to proceed without a valid Developer ID Application identity. The distribution verifier rejected the published v0.2.1 DMG.
+
+The 17 desktop tests, 25 Node tests and 4 Python tests passed locally. Apple acceptance, ticket and Gatekeeper outcomes in the unit tests are simulated. No Apple submission has been made for this candidate. A real Developer ID build, notarisation and a first-launch check on the recipient's Mac remain pending. See [Apple signing](APPLE-SIGNING.md).
+
 ## Anamnesis 0.2.1
 
 GitHub blocked the v0.2.0 candidate at the Rust dependency audit and no GitHub release was published for that tag. Version 0.2.1 requires serde_json 1.0.157 or newer and replaces the withdrawn versions of serde, serde_core, serde_derive, pin-project-lite and sha2.

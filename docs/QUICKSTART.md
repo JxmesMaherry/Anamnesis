@@ -29,7 +29,7 @@ The filename must match the checksum file; a browser-added suffix such as `(1)` 
 
 Open the DMG and drag **Anamnesis** into **Applications**. Launch Anamnesis.
 
-The development build is ad-hoc signed and **not Apple-notarized**. macOS may block it. After verifying the download, use **System Settings → Privacy & Security → Open Anyway** if offered. If no supported approval path is available, build from source or await a notarized release. Do not disable Gatekeeper or remove quarantine attributes.
+The v0.2.1 preview and development DMGs use ad-hoc signatures. Wait for a signed and notarised release if you require Developer ID verification. macOS may still request normal first-open confirmation. Stop if the developer cannot be verified or the disk image fails validation.
 
 ## 4. Follow Open WebUI setup
 

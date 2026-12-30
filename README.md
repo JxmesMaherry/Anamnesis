@@ -4,7 +4,7 @@
 
 **Your archive, on your Mac.** Anamnesis takes its name from the Greek word for recollection. Bring together documents, ChatGPT and Claude exports, and saved memories on an SSD you control. Ask a local model a question and follow the answer back to the source, down to the page of a scanned PDF.
 
-> **Apple Silicon preview.** This build uses an ad-hoc signature and has no Apple notarization. macOS may ask you to approve it.
+> **Apple Silicon preview.** The public v0.2.1 download uses an ad-hoc signature and has no Apple notarisation. If you need a Developer ID release, wait for a verified installer. [Publisher signing guide](docs/APPLE-SIGNING.md)
 
 ## Install
 
@@ -14,7 +14,7 @@
 
 The app bundles the Restic backup engine and targets macOS 13+. Ollama runs the local model. Tailscale is installed separately for private access. The optional **Open WebUI setup** uses Docker Desktop and the desktop Library. [Open WebUI installation](docs/INSTALLATION.md)
 
-If Gatekeeper blocks a verified download, use **System Settings → Privacy & Security → Open Anyway** when macOS offers it. Do not disable Gatekeeper or strip quarantine attributes. See the [simple installation guide](docs/QUICKSTART.md) for checksums and first-run help.
+macOS may ask you to confirm the first launch of a downloaded app. If the developer cannot be verified, stop and check the release information. See the [installation guide](docs/QUICKSTART.md) for checksums and first-run help.
 
 ### Upgrading from HERMES-LLM
 

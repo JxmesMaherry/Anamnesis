@@ -6,7 +6,7 @@ Use an Apple Silicon Mac mini, an external SSD for your archive, and a second ph
 
 1. Double-click the Anamnesis DMG. Drag **Anamnesis** onto **Applications** in the window.
 2. Eject the disk image. Open **Anamnesis** from **Applications**.
-3. If macOS blocks this preview, verify that it came from the person who sent it. In **System Settings → Privacy & Security**, use **Open Anyway** if macOS offers it. This preview uses an ad-hoc signature and has no Apple notarization. [Apple’s guidance on opening verified apps](https://support.apple.com/en-us/102445)
+3. macOS can ask you to confirm the first launch. If macOS cannot verify the developer, stop and check the release. The original v0.2.1 preview has no Apple notarisation. For a confidential installation, wait for a Developer ID release. [Apple’s first-open guidance](https://support.apple.com/en-us/102445)
 
 ## Follow Archive setup
 

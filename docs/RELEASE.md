@@ -1,71 +1,34 @@
 # macOS releases
 
-The release workflow runs the complete reusable CI suite before building an Apple Silicon `.app` and `.dmg` using the official Tauri action on `macos-15`. `workflow_dispatch` builds an Actions artifact without publishing a release. A pushed `v*` tag uploads the verified DMG and SHA-256 file to a draft, checks that both attachments exist, then publishes the GitHub Release. Versions beginning with `0.` are marked as development prereleases. External Actions are pinned to reviewed commit hashes.
+The current public [v0.2.1 preview](https://github.com/JxmesMaherry/Anamnesis/releases/tag/v0.2.1) is ad-hoc signed. Version 0.2.2 is a release candidate pending Developer ID signing and Apple notarisation. See [Apple signing setup](APPLE-SIGNING.md).
 
-See [verification records](VERIFICATION.md) for tests and remaining checks. Use the checksum attached to the exact release you download. Independently generated DMGs can have different hashes.
+## Build modes
 
-## Local development distribution
+| Purpose | Command or workflow | Output |
+| --- | --- | --- |
+| Local development | `npm run dmg` | Ad-hoc DMG in `apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/` |
+| Local distribution | `npm run dmg:signed` | Verified DMG and SHA-256 file in `.artifacts/signed/<version>/` |
+| GitHub build test | Run **macOS DMG** on main with signing unchecked | `Anamnesis-development-only` artifact for seven days |
+| GitHub signing rehearsal | Run **macOS DMG** on main with signing checked | Apple submission, verified installer artifact, no public release |
+| GitHub publication | Push a matching version tag after setting up signing | A GitHub release after all checks pass |
 
-```sh
-npm ci
-rustup target add aarch64-apple-darwin
-npm run dmg
-```
+[GitHub Actions](https://github.com/JxmesMaherry/Anamnesis/actions/workflows/release.yml) runs the full CI suite before packaging. The build job tests the bundled app and Restic without Apple credentials. For signed builds, an isolated macOS job restores the app from this run, signs and notarises it and the DMG, removes signing credentials, then verifies the mounted app again. The published DMG must match the digest from that verification job. A missing signing identity, rejected submission, missing ticket, failed assessment or mismatched checksum stops publication.
 
-Look in:
+## Publish from GitHub
 
-```text
-apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Anamnesis.app
-apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/
-```
-
-Validate the actual output paths (the DMG filename includes version/architecture):
-
-```sh
-./scripts/verify-bundle.sh \
-  'apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Anamnesis.app' \
-  'apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/Anamnesis_0.2.1_aarch64.dmg'
-shasum -a 256 apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
-```
-
-The verifier checks the executable, embedded frontend index, bundled Compose resource, code signature integrity and disk-image integrity. Signature validity is different from Apple notarization.
-
-For manual install verification, mount the image read-only with `hdiutil attach -readonly <path>`, inspect the app’s resources and drag it into a test Applications directory. Launch it with the repository unavailable to confirm resource independence. Eject the mounted image using Finder. Complete the checks in TESTING.md on a clean macOS account.
-
-## GitHub Actions
-
-After approval to publish, update the root, desktop, MCP, Tauri and Cargo versions and lockfiles, commit the intended source and create/push a matching tag:
+1. Configure and protect the [macos-signing environment](APPLE-SIGNING.md#optional-github-signing). Run a signed rehearsal from main. Check the resulting DMG on a fresh Mac account.
+2. Update the root, desktop, MCP, Tauri and Cargo versions, lockfiles and release notes together. Check the reviewed main commit and confirm the release tag is unused.
+3. Once ready to publish, run the commands below from the reviewed checkout. A tag push submits the software to Apple and publishes automatically after successful verification.
 
 ```sh
-node scripts/check-version.mjs
-git tag -a v0.2.1 -m 'Anamnesis 0.2.1'
-git push origin v0.2.1
+version=$(node -p "require('./package.json').version")
+node scripts/check-version.mjs "v$version"
+git tag -a "v$version" -m "Anamnesis $version"
+git push origin "refs/tags/v$version"
 ```
 
-To test without publishing a release (requires GitHub CLI or the Actions UI):
+4. Wait for the publish job to finish. Download both assets from the [release page](https://github.com/JxmesMaherry/Anamnesis/releases). From the download folder, run `shasum -a 256 -c SHA256SUMS.txt`. From the matching source checkout run `npm run signing:verify -- /absolute/path/to/installer.dmg`. Update the README's public download links after publication.
 
-```sh
-gh workflow run release.yml --ref main
-gh run list --workflow release.yml
-gh run watch <run-id>
-gh run download <run-id> --name Anamnesis-macOS-aarch64 --dir ./release-artifacts
-(cd release-artifacts && shasum -a 256 -c SHA256SUMS.txt)
-```
+The publish job can resume a draft. It refuses to replace an existing public release. All 0.x releases are previews. Each build gets its own checksum after stapling. Leave past tags and installer checksums intact.
 
-The workflow validates the tag against package versions, runs all CI checks, builds both app and DMG, verifies required resources and non-empty output, uploads an artifact for 14 days, and publishes only for tag builds. `scripts/publish-release.sh` validates the local checksum before any GitHub mutation. It can resume/replace attachments in an unpublished draft, and refuses to change an already published release. Upload failures leave the release unpublished. Six tests exercise these cases using a fake CLI without contacting GitHub. Actions must be enabled and the intended source/ref must already exist remotely.
-
-Let the tag workflow create and publish the release. A published release with that tag will block the upload.
-
-## Ad-hoc signing and future notarization
-
-`bundle.macOS.signingIdentity` is `"-"`, an ad-hoc signature. It requires no paid Apple credentials. This **does not** provide a Developer ID identity or Apple notarization and may trigger Gatekeeper warnings. Do not describe a local successful build as notarized, universally trusted or tested on every supported Mac.
-
-To add proper distribution later:
-
-1. Obtain an Apple Developer ID Application certificate.
-2. Save `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD` and `APPLE_SIGNING_IDENTITY` as GitHub Actions secrets.
-3. Override the ad-hoc `signingIdentity` using a private/generated Tauri config or change the distribution configuration to use the Developer ID identity. Pass the identity and certificate secrets to the Tauri action through its `env`.
-4. Add Tauri-supported notarization credentials: either Apple ID/app-specific password/team ID or the documented App Store Connect API key configuration.
-5. Build, notarize and staple; verify with `codesign --verify --deep --strict`, `xcrun stapler validate` and `spctl --assess --type execute` on a clean Mac.
-
-Never commit certificates, API key files, Apple passwords or Keychain exports. See the current [Tauri GitHub pipeline guide](https://v2.tauri.app/distribute/pipelines/github/) and [macOS signing guide](https://v2.tauri.app/distribute/sign/macos/) before adding credentials.
+For a local development build, install [the prerequisites](DEVELOPMENT.md), run `npm ci`, then `npm run dmg`. Test the result with `scripts/verify-bundle.sh /path/to/Anamnesis.app /path/to/file.dmg`. This smoke test checks bundle identity, ARM64 binaries, executable behaviour, embedded resources, signature integrity and the DMG structure. Developer ID and Apple tickets are checked separately by `npm run signing:verify`.

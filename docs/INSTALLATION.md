@@ -8,7 +8,7 @@ Target: Apple Silicon with a macOS version supported by installed Docker Desktop
 
 Install Ollama and Docker Desktop separately using official installers. Launch both and wait for Docker’s engine. Anamnesis never installs them, bundles them or asks for administrator access.
 
-Development DMGs are ad-hoc signed and not notarized. macOS may require an explicit **Open Anyway** in Privacy & Security after you verify the download. If macOS provides no supported way to allow a verified build, build from source or await a notarized release. Do not disable security controls or strip quarantine metadata.
+Development DMGs and the original v0.2.1 preview have no Apple notarisation. For a confidential installation, use a Developer ID release that passes Gatekeeper. Leave macOS security controls enabled.
 
 ## First run
 
